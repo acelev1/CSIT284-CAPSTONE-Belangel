@@ -1,17 +1,26 @@
-# capstone_belangel
+# School Event RSVP App
 
-A new Flutter project.
+**Name:** Hayes Huxley Belangel
+**Workstation Number:** 18
 
-## Getting Started
+## Project Description
+A Flutter mobile app for browsing school events, RSVPing to them, and viewing
+attendee counts. Students can see all upcoming events and keep track of the
+events they joined in a "My Events" tab.
 
-This project is a starting point for a Flutter application.
+## Core Features
+- List of events
+- RSVP button
+- Attendee count
+- "My Events" tab
 
-A few resources to get you started if this is your first Flutter project:
+## Tech Stack
+- Flutter (Material 3)
+- Firebase Realtime Database (accessed through the `http` package / REST API)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Features (Week 2)
+- Live event list loaded from Firebase Realtime Database
+- Create, edit, and delete events (CRUD)
+- RSVP per student ID with attendee count
+- "My Events" tab
+- Screens: Student ID, Events, My Events, Event Details, Add/Edit Event
