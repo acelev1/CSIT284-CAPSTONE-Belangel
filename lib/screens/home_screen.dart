@@ -1,68 +1,99 @@
 import 'package:flutter/material.dart';
-import '../models/dummy_events.dart';
 import '../models/event.dart';
+import '../services/event_service.dart';
+import 'add_edit_event_screen.dart';
 import 'event_detail_screen.dart';
 import 'events_screen.dart';
 import 'my_events_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String studentId;
+  const HomeScreen({super.key, required this.studentId});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<Event> _events = dummyEvents;
+  final _service = EventService();
   int _currentIndex = 0;
 
-  void _toggleRsvp(Event event) {
-    setState(() {
-      event.isRsvped = !event.isRsvped;
-      event.attendeeCount += event.isRsvped ? 1 : -1;
-    });
-  }
+  void _toggleRsvp(Event event) => _service.toggleRsvp(event, widget.studentId);
 
   void _openEvent(Event event) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => EventDetailScreen(
-          event: event,
-          onToggleRsvp: _toggleRsvp,
+          eventId: event.id,
+          studentId: widget.studentId,
         ),
       ),
     );
   }
 
-  @override
-Widget build(BuildContext context) {
-  final screens = [
-    EventsScreen(
-      events: _events,
-      onToggleRsvp: _toggleRsvp,
-      onOpenEvent: _openEvent,
-    ),
-    MyEventsScreen(
-      events: _events,
-      onToggleRsvp: _toggleRsvp,
-      onOpenEvent: _openEvent,
-    ),
-  ];
+  void _openAddEvent() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditEventScreen()),
+    );
+  }
 
-  return Scaffold(
-    appBar: AppBar(
-      title: Text(_currentIndex == 0 ? 'School Events' : 'My Events'),
-    ),
-    body: screens[_currentIndex],
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _currentIndex,
-      onDestinationSelected: (i) => setState(() => _currentIndex = i),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.event), label: 'Events'),
-        NavigationDestination(icon: Icon(Icons.bookmark), label: 'My Events'),
-      ],
-    ),
-  );
-}
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_currentIndex == 0 ? 'School Events' : 'My Events'),
+      ),
+      body: StreamBuilder<List<Event>>(
+        stream: _service.streamEvents(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final events = snapshot.data!;
+          if (events.isEmpty) {
+            return Center(
+              child: FilledButton(
+                onPressed: _service.seedDummyEvents,
+                child: const Text('Load sample events'),
+              ),
+            );
+          }
+          final screens = [
+            EventsScreen(
+              events: events,
+              studentId: widget.studentId,
+              onToggleRsvp: _toggleRsvp,
+              onOpenEvent: _openEvent,
+            ),
+            MyEventsScreen(
+              events: events,
+              studentId: widget.studentId,
+              onToggleRsvp: _toggleRsvp,
+              onOpenEvent: _openEvent,
+            ),
+          ];
+          return screens[_currentIndex];
+        },
+      ),
+      floatingActionButton: _currentIndex == 0
+          ? FloatingActionButton(
+              onPressed: _openAddEvent,
+              child: const Icon(Icons.add),
+            )
+          : null,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (i) => setState(() => _currentIndex = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.event), label: 'Events'),
+          NavigationDestination(icon: Icon(Icons.bookmark), label: 'My Events'),
+        ],
+      ),
+    );
+  }
 }

@@ -4,12 +4,14 @@ import '../widgets/event_card.dart';
 
 class EventsScreen extends StatelessWidget {
   final List<Event> events;
+  final String studentId;
   final void Function(Event) onToggleRsvp;
   final void Function(Event) onOpenEvent;
 
   const EventsScreen({
     super.key,
     required this.events,
+    required this.studentId,
     required this.onToggleRsvp,
     required this.onOpenEvent,
   });
@@ -22,6 +24,7 @@ class EventsScreen extends StatelessWidget {
         final event = events[index];
         return EventCard(
           event: event,
+          isRsvped: event.isRsvpedBy(studentId),
           onTap: () => onOpenEvent(event),
           onRsvp: () => onToggleRsvp(event),
         );

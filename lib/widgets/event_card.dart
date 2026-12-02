@@ -4,12 +4,14 @@ import 'rsvp_button.dart';
 
 class EventCard extends StatelessWidget {
   final Event event;
+  final bool isRsvped;
   final VoidCallback onTap;
   final VoidCallback onRsvp;
 
   const EventCard({
     super.key,
     required this.event,
+    required this.isRsvped,
     required this.onTap,
     required this.onRsvp,
   });
@@ -47,7 +49,7 @@ class EventCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('${event.attendeeCount} attending'),
-                  RsvpButton(isRsvped: event.isRsvped, onPressed: onRsvp),
+                  RsvpButton(isRsvped: isRsvped, onPressed: onRsvp),
                 ],
               ),
             ],
