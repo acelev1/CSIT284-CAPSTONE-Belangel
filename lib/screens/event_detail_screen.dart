@@ -29,6 +29,29 @@ class EventDetailScreen extends StatelessWidget {
             body: const Center(child: CircularProgressIndicator()),
           );
         }
+        Future<void> _confirmDelete(BuildContext context, Event event) async {
+          final ok = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Delete event?'),
+              content: Text('"${event.title}" will be permanently removed.'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Delete'),
+                ),
+              ],
+            ),
+          );
+          if (ok == true) {
+            await EventService().deleteEvent(event.id);
+            if (context.mounted) Navigator.pop(context);
+          }
+        }
 
         return Scaffold(
           appBar: AppBar(
@@ -42,6 +65,10 @@ class EventDetailScreen extends StatelessWidget {
                     builder: (_) => AddEditEventScreen(event: event),
                   ),
                 ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete),
+                onPressed: () => _confirmDelete(context, event),
               ),
             ],
           ),
