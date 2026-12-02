@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/event.dart';
 import '../services/event_service.dart';
 import 'add_edit_event_screen.dart';
@@ -18,16 +19,29 @@ class _HomeScreenState extends State<HomeScreen> {
   final _service = EventService();
   int _currentIndex = 0;
 
+  bool _seeding = false;
+
+  Future<void> _seed() async {
+    if (_seeding) return;
+    setState(() => _seeding = true);
+    try {
+      await _service.seedDummyEvents();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _seeding = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not load events: $e')));
+    }
+  }
+
   void _toggleRsvp(Event event) => _service.toggleRsvp(event, widget.studentId);
 
   void _openEvent(Event event) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => EventDetailScreen(
-          eventId: event.id,
-          studentId: widget.studentId,
-        ),
+        builder: (_) =>
+            EventDetailScreen(eventId: event.id, studentId: widget.studentId),
       ),
     );
   }
@@ -58,8 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
           if (events.isEmpty) {
             return Center(
               child: FilledButton(
-                onPressed: _service.seedDummyEvents,
-                child: const Text('Load sample events'),
+                onPressed: _seeding ? null : _seed,
+                child: Text(_seeding ? 'Loading...' : 'Load sample events'),
               ),
             );
           }

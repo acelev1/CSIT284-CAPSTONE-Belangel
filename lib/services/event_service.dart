@@ -83,8 +83,10 @@ class EventService {
   }
 
   Future<void> seedDummyEvents() async {
-    for (final e in dummyEvents) {
-      await addEvent(e);
-    }
+  
+  if ((await fetchEvents()).isNotEmpty) return;
+  for (final e in dummyEvents) {
+    await addEvent(e);
   }
+}
 }
