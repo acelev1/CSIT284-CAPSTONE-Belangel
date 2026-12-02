@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../models/event.dart';
 import '../services/event_service.dart';
 import '../widgets/rsvp_button.dart';
@@ -15,6 +14,30 @@ class EventDetailScreen extends StatelessWidget {
     required this.studentId,
   });
 
+  Future<void> _confirmDelete(BuildContext context, Event event) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete event?'),
+        content: Text('"${event.title}" will be permanently removed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await EventService().deleteEvent(event.id);
+      if (context.mounted) Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = EventService();
@@ -28,29 +51,6 @@ class EventDetailScreen extends StatelessWidget {
             appBar: AppBar(),
             body: const Center(child: CircularProgressIndicator()),
           );
-        }
-        Future<void> _confirmDelete(BuildContext context, Event event) async {
-          final ok = await showDialog<bool>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: const Text('Delete event?'),
-              content: Text('"${event.title}" will be permanently removed.'),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Delete'),
-                ),
-              ],
-            ),
-          );
-          if (ok == true) {
-            await EventService().deleteEvent(event.id);
-            if (context.mounted) Navigator.pop(context);
-          }
         }
 
         return Scaffold(
@@ -79,34 +79,26 @@ class EventDetailScreen extends StatelessWidget {
               children: [
                 Chip(label: Text(event.category)),
                 const SizedBox(height: 12),
-                Text(
-                  event.title,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                Text(event.title,
+                    style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 18),
-                    const SizedBox(width: 8),
-                    Text(event.formattedDate),
-                  ],
-                ),
+                Row(children: [
+                  const Icon(Icons.calendar_today, size: 18),
+                  const SizedBox(width: 8),
+                  Text(event.formattedDate),
+                ]),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.location_on, size: 18),
-                    const SizedBox(width: 8),
-                    Text(event.location),
-                  ],
-                ),
+                Row(children: [
+                  const Icon(Icons.location_on, size: 18),
+                  const SizedBox(width: 8),
+                  Text(event.location),
+                ]),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.people, size: 18),
-                    const SizedBox(width: 8),
-                    Text('${event.attendeeCount} attending'),
-                  ],
-                ),
+                Row(children: [
+                  const Icon(Icons.people, size: 18),
+                  const SizedBox(width: 8),
+                  Text('${event.attendeeCount} attending'),
+                ]),
                 const SizedBox(height: 20),
                 Text(event.description),
                 const Spacer(),
