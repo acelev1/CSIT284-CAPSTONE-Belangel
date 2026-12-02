@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../models/event.dart';
 import '../services/event_service.dart';
 import '../widgets/rsvp_button.dart';
+import 'add_edit_event_screen.dart';
 
 class EventDetailScreen extends StatelessWidget {
   final String eventId;
@@ -29,7 +31,20 @@ class EventDetailScreen extends StatelessWidget {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Event Details')),
+          appBar: AppBar(
+            title: const Text('Event Details'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.edit),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AddEditEventScreen(event: event),
+                  ),
+                ),
+              ),
+            ],
+          ),
           body: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -37,26 +52,34 @@ class EventDetailScreen extends StatelessWidget {
               children: [
                 Chip(label: Text(event.category)),
                 const SizedBox(height: 12),
-                Text(event.title,
-                    style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  event.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 16),
-                Row(children: [
-                  const Icon(Icons.calendar_today, size: 18),
-                  const SizedBox(width: 8),
-                  Text(event.formattedDate),
-                ]),
+                Row(
+                  children: [
+                    const Icon(Icons.calendar_today, size: 18),
+                    const SizedBox(width: 8),
+                    Text(event.formattedDate),
+                  ],
+                ),
                 const SizedBox(height: 8),
-                Row(children: [
-                  const Icon(Icons.location_on, size: 18),
-                  const SizedBox(width: 8),
-                  Text(event.location),
-                ]),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 18),
+                    const SizedBox(width: 8),
+                    Text(event.location),
+                  ],
+                ),
                 const SizedBox(height: 8),
-                Row(children: [
-                  const Icon(Icons.people, size: 18),
-                  const SizedBox(width: 8),
-                  Text('${event.attendeeCount} attending'),
-                ]),
+                Row(
+                  children: [
+                    const Icon(Icons.people, size: 18),
+                    const SizedBox(width: 8),
+                    Text('${event.attendeeCount} attending'),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 Text(event.description),
                 const Spacer(),
